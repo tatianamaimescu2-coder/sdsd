@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pentru Daria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            ivory: '#FFFFFF',
+            burgundy: '#8B2635',
+            roseMuted: '#A63A50',
+            ink: '#2D2426',
+            stoneMuted: '#7A6D70',
+            borderSoft: '#E8E0DD',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      color: #2D2426;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -30px;
+      color: rgba(139, 38, 53, 0.08);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+
+    .classic-card {
+      background: #FFFFFF;
+      border: 1px solid #E8E0DD;
+      box-shadow: 0 18px 45px rgba(45, 36, 38, 0.05);
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.97);
+      filter: blur(4px);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.5s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .catch-heart {
+      position: absolute;
+      cursor: pointer;
+      color: #8B2635;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      animation: gentleFloat 2.4s ease-in-out infinite;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+
+    .envelope-container {
+      position: relative;
+      width: 280px;
+      height: 184px;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    .envelope-container:hover {
+      transform: translateY(-3px);
+    }
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #F4EFEA;
+      border-radius: 6px;
+      border: 1px solid #DFD5CC;
+      box-shadow: 0 14px 30px rgba(45, 36, 38, 0.08);
+      overflow: hidden;
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-top: 104px solid #E9E0D7;
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+    }
+    .envelope-container.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .envelope-pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-bottom: 98px solid #EFE8E1;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .envelope-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-top: 92px solid transparent;
+      border-bottom: 92px solid transparent;
+      border-left: 144px solid #ECE4DC;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .envelope-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-top: 92px solid transparent;
+      border-bottom: 92px solid transparent;
+      border-right: 144px solid #ECE4DC;
+      z-index: 2;
+      pointer-events: none;
+    }
+    @keyframes sealPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 5px 14px rgba(99, 24, 35, 0.35); }
+      50% { transform: translateX(-50%) scale(1.08); box-shadow: 0 8px 24px rgba(139, 38, 53, 0.5); }
+    }
+    .wax-seal {
+      position: absolute;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #A63A50, #8B2635 70%, #631823 100%);
+      box-shadow: 0 5px 14px rgba(99, 24, 35, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.25);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: sealPulse 2.4s ease-in-out infinite;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .envelope-container.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    .classic-card button,
+    #yes-btn {
+      transition:
+        transform 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+    .classic-card button:active {
+      transform: scale(0.96);
+    }
+    #no-btn {
+      position: relative;
+      will-change: transform;
+      transition:
+        transform 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.32),
+        background-color 0.2s ease,
+        box-shadow 0.25s ease;
+    }
+    .question-arena {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      border-radius: 16px;
+      background: #FAF8F5;
+      border: 1px dashed #E8E0DD;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    /* Mini-Album Book Trigger */
+    .album-book-trigger {
+      position: relative;
+      width: 100%;
+      max-width: 268px;
+      height: 290px;
+      margin: 0 auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .album-book-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: #F4EFEA;
+      border: 1px solid #E2D8CF;
+      box-shadow: 0 10px 24px rgba(45, 36, 38, 0.07);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .album-book-layer.back-2 {
+      transform: translateY(8px) rotate(-3deg);
+      z-index: 1;
+    }
+    .album-book-layer.back-1 {
+      transform: translateY(4px) rotate(2.5deg);
+      z-index: 2;
+    }
+    .album-book-cover {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      border: 1px solid #E8E0DD;
+      border-radius: 14px;
+      padding: 10px 10px 26px 10px;
+      box-shadow: 0 16px 32px rgba(45, 36, 38, 0.1);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .album-book-trigger:hover .album-book-cover {
+      transform: translateY(-4px);
+    }
+    .album-book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    /* Fullscreen Book Reader Overlay */
+    .book-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(25, 19, 21, 0.94);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .book-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+    .book-stage {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: min(72vh, 560px);
+      perspective: 2200px;
+      touch-action: none;
+      user-select: none;
+    }
+    .book-page {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      cursor: grab;
+      will-change: transform;
+    }
+    .book-page:active {
+      cursor: grabbing;
+    }
+    .book-face {
+      position: absolute;
+      inset: 0;
+      background: #FAF8F5;
+      border-radius: 16px;
+      padding: 14px 14px 36px 14px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.42);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .book-face::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      border-radius: 16px 0 0 16px;
+      background: linear-gradient(90deg, rgba(25, 19, 21, 0.24), rgba(25, 19, 21, 0));
+      pointer-events: none;
+    }
+    .book-face.back {
+      transform: rotateY(180deg);
+      background: #EFE9E2;
+    }
+    .book-face.back::after {
+      left: auto;
+      right: 0;
+      border-radius: 0 16px 16px 0;
+      background: linear-gradient(270deg, rgba(25, 19, 21, 0.22), rgba(25, 19, 21, 0));
+    }
+    .book-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .book-crease-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0) 100%);
+      transition: opacity 0.15s linear;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center px-5 py-10">
+  <div id="bg-hearts"></div>
+
+  <!-- Fullscreen Book Reader -->
+  <div id="book-overlay" class="book-overlay" onclick="handleBookOverlayClick(event)">
+    <div id="book-stage" class="book-stage"></div>
+    <div id="book-indicator" class="mt-5 text-xs tracking-widest text-white/75 font-medium">1 / 5</div>
+  </div>
+
+  <main class="relative z-10 w-full max-w-md mx-auto">
+    <!-- Minimal Progress Dots -->
+    <div id="progress-wrapper" class="hidden mb-6 flex justify-center gap-2">
+      <span class="progress-dot w-2 h-2 rounded-full bg-burgundy transition-all duration-300"></span>
+      <span class="progress-dot w-2 h-2 rounded-full bg-borderSoft transition-all duration-300"></span>
+      <span class="progress-dot w-2 h-2 rounded-full bg-borderSoft transition-all duration-300"></span>
+      <span class="progress-dot w-2 h-2 rounded-full bg-borderSoft transition-all duration-300"></span>
+    </div>
+
+    <!-- SCREEN 0: INTRO -->
+    <section id="screen-welcome" class="screen active flex-col items-center text-center classic-card rounded-2xl p-9 sm:p-11">
+      <div class="mb-4 flex flex-col items-center">
+        <div class="w-36 h-36 rounded-2xl overflow-hidden border border-borderSoft bg-cream flex items-center justify-center p-2 shadow-sm">
+          <img id="kitty-img" src="kitty1.png" alt="Hello Kitty" class="w-full h-full object-contain rounded-xl transition-opacity duration-300" />
+        </div>
+        <div class="flex items-center gap-2 mt-3">
+          <button type="button" onclick="setKitty(0)" id="kitty-btn-0" class="px-3 py-1 rounded-full text-xs font-medium bg-burgundy text-white transition-colors cursor-pointer">01</button>
+          <button type="button" onclick="setKitty(1)" id="kitty-btn-1" class="px-3 py-1 rounded-full text-xs font-medium bg-cream text-stoneMuted border border-borderSoft transition-colors cursor-pointer">02</button>
+        </div>
+      </div>
+
+      <h1 class="font-serif text-2xl sm:text-3xl font-medium text-ink mb-2">
+        Pentru Kisoana
+      </h1>
+      <p class="text-sm text-stoneMuted mb-8">
+        Questul ,,Incearca sa termini''
+      </p>
+      <button onclick="startQuest()" class="w-full py-3.5 px-6 rounded-xl bg-burgundy text-white font-medium text-sm tracking-wide hover:bg-roseMuted transition-colors cursor-pointer">
+        Începe
+      </button>
+    </section>
+
+    <!-- SCREEN 1: MISSION 1 — QUIZ -->
+    <section id="screen-quiz" class="screen flex-col items-center text-center classic-card rounded-2xl p-8 sm:p-9">
+      <div class="w-full flex items-center justify-between text-xs uppercase tracking-widest text-stoneMuted mb-5">
+        <span>01 / Quiz</span>
+        <span id="quiz-counter">1 / 4</span>
+      </div>
+      <h2 id="quiz-question" class="font-serif text-xl sm:text-2xl font-medium text-ink mb-7 leading-snug"></h2>
+      <div id="quiz-options" class="w-full flex flex-col gap-3"></div>
+      <p id="quiz-feedback" class="hidden mt-5 text-sm font-medium"></p>
+      <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden mt-6 w-full py-3 px-6 rounded-xl bg-burgundy text-white font-medium text-sm tracking-wide hover:bg-roseMuted transition-colors cursor-pointer">
+        Continuă
+      </button>
+    </section>
+
+    <!-- SCREEN 2: MISSION 2 — CATCH HEARTS -->
+    <section id="screen-hearts" class="screen flex-col items-center text-center classic-card rounded-2xl p-8 sm:p-9">
+      <div class="w-full flex items-center justify-between text-xs uppercase tracking-widest text-stoneMuted mb-4">
+        <span>02 / Inimioare</span>
+        <span id="hearts-count">0 / 5</span>
+      </div>
+      <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink mb-6">
+        Prinde 5 inimioare
+      </h2>
+      <div id="hearts-arena" class="relative w-full h-64 rounded-xl bg-cream border border-borderSoft overflow-hidden"></div>
+    </section>
+
+    <!-- SCREEN 3: MISSION 3 — QUESTION -->
+    <section id="screen-question" class="screen flex-col items-center text-center classic-card rounded-2xl p-8 sm:p-9">
+      <span class="text-xs uppercase tracking-widest text-stoneMuted mb-4">03 / Final</span>
+      <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mb-8">
+        Mă iubești ?
+      </h2>
+      <div id="question-arena" class="question-arena">
+        <button id="yes-btn" onclick="handleYes()" class="z-10 py-3 px-8 rounded-xl bg-burgundy text-white font-medium text-sm tracking-wide hover:bg-roseMuted shadow-sm cursor-pointer">
+          Da ♥
+        </button>
+        <button id="no-btn" type="button" class="z-20 py-2.5 px-7 rounded-xl bg-white text-ink font-medium text-sm border border-borderSoft shadow-sm cursor-pointer">
+          Nu
+        </button>
+      </div>
+      <p id="dodge-hint" class="text-xs text-stoneMuted h-4 mt-2"></p>
+    </section>
+
+    <!-- SCREEN 4: FINAL — ENVELOPE, LETTER & MINI-ALBUM -->
+    <section id="screen-final" class="screen flex-col items-center text-center w-full">
+      <div id="envelope-stage" class="flex flex-col items-center classic-card rounded-2xl p-9 sm:p-11 w-full">
+        <span class="text-xs uppercase tracking-widest text-stoneMuted mb-3">Scrisoare</span>
+        <h2 class="font-serif text-2xl font-medium text-ink mb-7">
+          Apasă pe sigiliu
+        </h2>
+        <div id="envelope" class="envelope-container" onclick="openEnvelope()">
+          <div class="envelope-body">
+            <div class="envelope-left"></div>
+            <div class="envelope-right"></div>
+            <div class="envelope-pocket"></div>
+            <div class="envelope-flap"></div>
+          </div>
+          <div class="wax-seal">
+            <span class="text-lg text-white leading-none">♥</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="letter-stage" class="hidden w-full classic-card rounded-2xl p-8 sm:p-10 text-left">
+        <div class="flex items-center justify-between border-b border-borderSoft pb-4 mb-6">
+          <span class="text-xs uppercase tracking-widest text-stoneMuted">2027</span>
+          <span class="text-burgundy text-sm">♥</span>
+        </div>
+
+        <div class="space-y-4 text-ink text-[15px] leading-relaxed font-serif mb-8">
+          <p class="italic text-burgundy">Daria,</p>
+          <p>
+            Ma buruc ca esti alaturi de mine si ca intalnim anul nou 2027 impreuna.
+          </p>
+          <p>
+            De pe 05.11.2026 mi sa schimbat viata intro directie mai buna. Iti multumesc pentru toate momentele noastre si pentru ca imi faci zilele mai bune doar fiind langa mine, si sper sa fii mereu.
+          </p>
+          <p class="pt-1 font-medium">
+            Te iubesc kisoana👅. Cu anul nou
+          </p>
+        </div>
+
+        <!-- Mini-Album Book Trigger (no buttons) -->
+        <div class="border-t border-borderSoft pt-6 mb-6 flex flex-col items-center">
+          <div id="album-book-trigger" class="album-book-trigger" onclick="openBookReader()">
+            <div class="album-book-layer back-2"></div>
+            <div class="album-book-layer back-1"></div>
+            <div class="album-book-cover">
+              <img src="photo1.png" alt="Album" />
+              <div class="text-center text-[11px] font-serif italic text-stoneMuted pt-2">01 ♥</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-borderSoft flex items-center justify-between">
+          <span class="font-serif italic text-lg text-burgundy">— Valik</span>
+          <button onclick="restartQuest()" class="text-xs uppercase tracking-widest text-stoneMuted hover:text-burgundy transition-colors cursor-pointer">
+            Din nou
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const kittyImages = ['kitty1.png', 'kitty2.png'];
+    function setKitty(idx) {
+      document.getElementById('kitty-img').src = kittyImages[idx];
+      document.getElementById('kitty-btn-0').className = idx === 0
+        ? 'px-3 py-1 rounded-full text-xs font-medium bg-burgundy text-white transition-colors cursor-pointer'
+        : 'px-3 py-1 rounded-full text-xs font-medium bg-cream text-stoneMuted border border-borderSoft transition-colors cursor-pointer';
+      document.getElementById('kitty-btn-1').className = idx === 1
+        ? 'px-3 py-1 rounded-full text-xs font-medium bg-burgundy text-white transition-colors cursor-pointer'
+        : 'px-3 py-1 rounded-full text-xs font-medium bg-cream text-stoneMuted border border-borderSoft transition-colors cursor-pointer';
+    }
+
+    let synth = null;
+    function playChime(note = 'C5', duration = '16n') {
+      try {
+        if (!synth) {
+          synth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.01, decay: 0.18, sustain: 0.04, release: 0.35 }
+          }).toDestination();
+          synth.volume.value = -16;
+        }
+        if (Tone.context.state !== 'running') Tone.context.resume();
+        synth.triggerAttackRelease(note, duration);
+      } catch (e) {}
+    }
+
+    function initBgHearts() {
+      const container = document.getElementById('bg-hearts');
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('span');
+        el.className = 'bg-heart';
+        el.textContent = '♥';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.fontSize = (12 + Math.random() * 14) + 'px';
+        el.style.animationDuration = (14 + Math.random() * 12) + 's';
+        el.style.animationDelay = (-Math.random() * 12) + 's';
+        container.appendChild(el);
+      }
+    }
+    initBgHearts();
+
+    const screens = {
+      welcome: document.getElementById('screen-welcome'),
+      quiz: document.getElementById('screen-quiz'),
+      hearts: document.getElementById('screen-hearts'),
+      question: document.getElementById('screen-question'),
+      final: document.getElementById('screen-final'),
+    };
+
+    function showScreen(name, stepIndex = 0) {
+      Object.values(screens).forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+      });
+      const target = screens[name];
+      target.style.display = 'flex';
+      void target.offsetWidth;
+      target.classList.add('active');
+
+      const progressWrapper = document.getElementById('progress-wrapper');
+      const dots = document.querySelectorAll('.progress-dot');
+
+      if (name === 'welcome') {
+        progressWrapper.classList.add('hidden');
+      } else {
+        progressWrapper.classList.remove('hidden');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('bg-burgundy', idx <= stepIndex);
+          dot.classList.toggle('bg-borderSoft', idx > stepIndex);
+        });
+      }
+    }
+
+    function startQuest() {
+      playChime('E5');
+      currentQuestionIndex = 0;
+      renderQuestion();
+      showScreen('quiz', 0);
+    }
+
+    const quizData = [
+      {
+        q: 'Cine a propus sa fim împreuna?',
+        options: ['Eu (Valik)', 'Tu (Daria)', 'O întâmplare'],
+        correct: 0,
+      },
+      {
+        q: 'Cand sa inceput totul?',
+        options: ['05.11.2026', '15.10.2026', '01.12.2026'],
+        correct: 0,
+      },
+      {
+        q: 'Clicika noastra?',
+        options: ['patrik', 'kebabusik', 'kapustocika'],
+        correct: 1,
+      },
+      {
+        q: 'Pesnia noastra?',
+        options: ['IOWA — Маршрутка', 'Face — Vlone', 'Icegergert — Наследство'],
+        correct: 0,
+      },
+    ];
+
+    let currentQuestionIndex = 0;
+    let questionAnswered = false;
+
+    function renderQuestion() {
+      questionAnswered = false;
+      const item = quizData[currentQuestionIndex];
+      document.getElementById('quiz-counter').textContent = `${currentQuestionIndex + 1} / ${quizData.length}`;
+      document.getElementById('quiz-question').textContent = item.q;
+
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = '';
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.className = 'hidden mt-5 text-sm font-medium';
+      feedback.textContent = '';
+
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className =
+          'w-full text-left py-3.5 px-4 rounded-xl bg-cream hover:bg-[#F3ECE6] border border-borderSoft text-ink font-normal text-sm sm:text-[15px] transition-colors cursor-pointer';
+        btn.textContent = optText;
+        btn.onclick = () => checkAnswer(idx, btn);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIdx, btn) {
+      if (questionAnswered) return;
+      const item = quizData[currentQuestionIndex];
+      const feedback = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('quiz-next-btn');
+
+      if (selectedIdx === item.correct) {
+        questionAnswered = true;
+        playChime('G5');
+        btn.classList.remove('bg-cream', 'border-borderSoft');
+        btn.classList.add('bg-[#F5E9EC]', 'border-burgundy', 'text-burgundy', 'font-medium');
+
+        feedback.className = 'mt-5 text-sm font-medium text-burgundy';
+        feedback.textContent = 'Corect ♥';
+        nextBtn.classList.remove('hidden');
+
+        Array.from(document.getElementById('quiz-options').children).forEach(b => {
+          if (b !== btn) b.classList.add('opacity-45');
+        });
+      } else {
+        playChime('C4', '32n');
+        btn.classList.add('animate-shake');
+        setTimeout(() => btn.classList.remove('animate-shake'), 320);
+
+        feedback.className = 'mt-5 text-sm text-stoneMuted';
+        feedback.textContent = 'Încearcă din nou';
+      }
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        playChime('E5');
+        renderQuestion();
+      } else {
+        playChime('A5');
+        startHeartsMission();
+      }
+    }
+
+    let caughtHearts = 0;
+    const targetHearts = 5;
+    let heartInterval = null;
+
+    function startHeartsMission() {
+      caughtHearts = 0;
+      document.getElementById('hearts-count').textContent = `0 / ${targetHearts}`;
+      const arena = document.getElementById('hearts-arena');
+      arena.innerHTML = '';
+      showScreen('hearts', 1);
+
+      spawnHeart();
+      spawnHeart();
+
+      if (heartInterval) clearInterval(heartInterval);
+      heartInterval = setInterval(() => {
+        if (caughtHearts >= targetHearts) {
+          clearInterval(heartInterval);
+          return;
+        }
+        if (arena.querySelectorAll('.catch-heart').length < 4) {
+          spawnHeart();
+        }
+      }, 950);
+    }
+
+    function spawnHeart() {
+      const arena = document.getElementById('hearts-arena');
+      const heart = document.createElement('button');
+      heart.type = 'button';
+      heart.className = 'catch-heart text-4xl focus:outline-none';
+      heart.textContent = '♥';
+
+      const maxLeft = Math.max(12, arena.clientWidth - 52);
+      const maxTop = Math.max(12, arena.clientHeight - 52);
+      heart.style.left = (10 + Math.random() * (maxLeft - 20)) + 'px';
+      heart.style.top = (10 + Math.random() * (maxTop - 20)) + 'px';
+      heart.style.animationDelay = (-Math.random() * 2) + 's';
+
+      heart.onclick = (e) => {
+        e.stopPropagation();
+        if (caughtHearts >= targetHearts) return;
+
+        caughtHearts++;
+        playChime(['C5', 'D5', 'E5', 'G5', 'A5'][caughtHearts - 1]);
+        document.getElementById('hearts-count').textContent = `${caughtHearts} / ${targetHearts}`;
+
+        heart.style.transform = 'scale(1.35)';
+        heart.style.opacity = '0';
+        setTimeout(() => heart.remove(), 180);
+
+        if (caughtHearts >= targetHearts) {
+          clearInterval(heartInterval);
+          setTimeout(() => showScreen('question', 2), 650);
+        }
+      };
+
+      arena.appendChild(heart);
+    }
+
+    const questionArena = document.getElementById('question-arena');
+    const noBtn = document.getElementById('no-btn');
+    const yesBtn = document.getElementById('yes-btn');
+    let noOffsetX = 0;
+    let noOffsetY = 0;
+    let noDodgeCount = 0;
+    let lastDodgeTime = 0;
+
+    const dodgeHints = [
+      'N-ai nimerit',
+      'Mai încearcă',
+      'Fuge singur',
+      'Nu vrea să stea pe loc',
+      'Apasă pe Da ♥',
+    ];
+
+    function fleeNoButton(pointerX, pointerY) {
+      const now = Date.now();
+      if (now - lastDodgeTime < 140) return;
+      lastDodgeTime = now;
+
+      const arenaRect = questionArena.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const btnCenterX = btnRect.left + btnRect.width / 2;
+      const btnCenterY = btnRect.top + btnRect.height / 2;
+
+      let dirX = btnCenterX - (pointerX ?? arenaRect.left + arenaRect.width / 2);
+      let dirY = btnCenterY - (pointerY ?? arenaRect.top + arenaRect.height / 2);
+      const mag = Math.hypot(dirX, dirY) || 1;
+      dirX /= mag;
+      dirY /= mag;
+
+      const angleJitter = (Math.random() - 0.5) * 1.1;
+      const cosA = Math.cos(angleJitter);
+      const sinA = Math.sin(angleJitter);
+      const rotX = dirX * cosA - dirY * sinA;
+      const rotY = dirX * sinA + dirY * cosA;
+
+      const step = 78 + Math.random() * 44;
+      let nextX = noOffsetX + rotX * step;
+      let nextY = noOffsetY + rotY * step;
+
+      const maxX = Math.max(40, (arenaRect.width - btnRect.width) / 2 - 14);
+      const maxY = Math.max(32, (arenaRect.height - btnRect.height) / 2 - 12);
+
+      if (Math.abs(nextX) > maxX) nextX = -Math.sign(nextX) * (maxX * (0.45 + Math.random() * 0.45));
+      if (Math.abs(nextY) > maxY) nextY = -Math.sign(nextY) * (maxY * (0.45 + Math.random() * 0.45));
+
+      noOffsetX = Math.max(-maxX, Math.min(maxX, nextX));
+      noOffsetY = Math.max(-maxY, Math.min(maxY, nextY));
+
+      const tilt = (Math.random() - 0.5) * 26;
+      noBtn.style.transform = `translate3d(${noOffsetX.toFixed(1)}px, ${noOffsetY.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(1.04)`;
+
+      noDodgeCount++;
+      playChime('D4', '32n');
+      document.getElementById('dodge-hint').textContent = dodgeHints[Math.min(noDodgeCount - 1, dodgeHints.length - 1)];
+    }
+
+    questionArena.addEventListener('pointermove', (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist < 76) {
+        fleeNoButton(e.clientX, e.clientY);
+      }
+    });
+
+    noBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      fleeNoButton(e.clientX, e.clientY);
+    });
+
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      fleeNoButton(e.clientX, e.clientY);
+    });
+
+    function handleYes() {
+      playChime('C5');
+      setTimeout(() => playChime('E5'), 100);
+      setTimeout(() => playChime('G5'), 200);
+
+      confetti({
+        particleCount: 55,
+        spread: 65,
+        origin: { y: 0.6 },
+        colors: ['#8B2635', '#A63A50', '#E8E0DD', '#FFFFFF'],
+      });
+
+      setTimeout(() => showScreen('final', 3), 550);
+    }
+
+    // Fullscreen Book Reader with Spring-Damper Page-Flip Physics
+    const albumPhotos = ['photo1.png', 'photo2.png', 'photo3.png', 'photo4.png', 'photo5.png'];
+    let bookPageIndex = 0;
+    let bookRafId = null;
+
+    function stopBookRaf() {
+      if (bookRafId) {
+        cancelAnimationFrame(bookRafId);
+        bookRafId = null;
+      }
+    }
+
+    function openBookReader() {
+      bookPageIndex = 0;
+      renderBookPages();
+      const overlay = document.getElementById('book-overlay');
+      overlay.classList.add('open');
+      playChime('E5', '16n');
+    }
+
+    function closeBookReader() {
+      stopBookRaf();
+      const overlay = document.getElementById('book-overlay');
+      overlay.classList.remove('open');
+      playChime('D5', '32n');
+    }
+
+    function handleBookOverlayClick(e) {
+      if (e.target.id === 'book-overlay') {
+        closeBookReader();
+      }
+    }
+
+    function applyPageTransform(page, angleDeg, depth = 0, isFlipped = false) {
+      const shadow = page.querySelector('.book-crease-shadow');
+      const progress = Math.min(1, Math.abs(angleDeg) / 180);
+      if (shadow) {
+        shadow.style.opacity = (Math.sin(progress * Math.PI) * 0.65).toFixed(3);
+      }
+      if (isFlipped) {
+        page.style.transform = `translateX(${-depth * 2}px) rotateY(-180deg)`;
+      } else {
+        const scale = Math.max(0.92, 1 - depth * 0.02);
+        const xOff = depth * 2.5;
+        const yOff = depth * 1.5;
+        page.style.transform = `translate3d(${xOff}px, ${yOff}px, 0) scale(${scale}) rotateY(${angleDeg.toFixed(2)}deg)`;
+      }
+    }
+
+    function renderBookPages() {
+      stopBookRaf();
+      const stage = document.getElementById('book-stage');
+      if (!stage) return;
+      stage.innerHTML = '';
+
+      const total = albumPhotos.length;
+      document.getElementById('book-indicator').textContent = `${Math.min(bookPageIndex + 1, total)} / ${total}`;
+
+      for (let i = total - 1; i >= 0; i--) {
+        const page = document.createElement('div');
+        page.className = 'book-page';
+
+        const front = document.createElement('div');
+        front.className = 'book-face';
+        const img = document.createElement('img');
+        img.src = albumPhotos[i];
+        img.alt = `Pagina ${i + 1}`;
+        front.appendChild(img);
+        const label = document.createElement('div');
+        label.className = 'text-center text-xs font-serif italic text-stoneMuted pt-2';
+        label.textContent = `0${i + 1} ♥`;
+        front.appendChild(label);
+        page.appendChild(front);
+
+        const back = document.createElement('div');
+        back.className = 'book-face back';
+        const backImg = document.createElement('img');
+        backImg.src = albumPhotos[i];
+        backImg.alt = `Verso ${i + 1}`;
+        backImg.style.transform = 'scaleX(-1)';
+        backImg.style.opacity = '0.32';
+        back.appendChild(backImg);
+        const backLabel = document.createElement('div');
+        backLabel.className = 'text-center text-xs font-serif italic text-stoneMuted pt-2';
+        backLabel.textContent = `♥`;
+        back.appendChild(backLabel);
+        page.appendChild(back);
+
+        const crease = document.createElement('div');
+        crease.className = 'book-crease-shadow';
+        page.appendChild(crease);
+
+        if (i < bookPageIndex) {
+          page.style.zIndex = i + 1;
+          page.style.pointerEvents = 'none';
+          applyPageTransform(page, -180, bookPageIndex - i, true);
+        } else {
+          page.style.zIndex = total - i + 10;
+          applyPageTransform(page, 0, i - bookPageIndex, false);
+          if (i === bookPageIndex) {
+            attachBookPagePhysics(page, i);
+          }
+        }
+
+        stage.appendChild(page);
+      }
+    }
+
+    function animatePageSpring(page, startAngle, targetAngle, velocityDegPerFrame, onDone) {
+      stopBookRaf();
+      let angle = startAngle;
+      let vel = velocityDegPerFrame;
+      const stiffness = 0.14;
+      const damping = 0.78;
+
+      const step = () => {
+        const force = (targetAngle - angle) * stiffness;
+        vel = (vel + force) * damping;
+        angle += vel;
+
+        const shadow = page.querySelector('.book-crease-shadow');
+        const progress = Math.min(1, Math.abs(angle) / 180);
+        if (shadow) shadow.style.opacity = (Math.sin(progress * Math.PI) * 0.65).toFixed(3);
+        page.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+
+        if (Math.abs(targetAngle - angle) < 0.8 && Math.abs(vel) < 0.8) {
+          page.style.transform = `rotateY(${targetAngle}deg)`;
+          if (shadow) shadow.style.opacity = '0';
+          bookRafId = null;
+          if (onDone) onDone();
+          return;
+        }
+        bookRafId = requestAnimationFrame(step);
+      };
+      bookRafId = requestAnimationFrame(step);
+    }
+
+    function attachBookPagePhysics(page, idx) {
+      let dragging = false;
+      let startX = 0;
+      let lastX = 0;
+      let lastTime = 0;
+      let velocityX = 0;
+      let angle = 0;
+      let moved = false;
+
+      const stageWidth = () => document.getElementById('book-stage')?.clientWidth || 320;
+
+      const onDown = (e) => {
+        if (idx !== bookPageIndex) return;
+        stopBookRaf();
+        dragging = true;
+        moved = false;
+        const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        startX = clientX;
+        lastX = clientX;
+        lastTime = performance.now();
+        velocityX = 0;
+        page.style.zIndex = 99;
+      };
+
+      const onMove = (e) => {
+        if (!dragging || idx !== bookPageIndex) return;
+        const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        const now = performance.now();
+        const dt = Math.max(8, now - lastTime);
+        velocityX = (clientX - lastX) / dt;
+        lastX = clientX;
+        lastTime = now;
+
+        const dx = clientX - startX;
+        if (Math.abs(dx) > 6) moved = true;
+
+        const width = stageWidth();
+        const minAngle = idx === albumPhotos.length - 1 ? -115 : -178;
+        const maxAngle = idx > 0 ? 135 : 16;
+        angle = Math.max(minAngle, Math.min(maxAngle, (dx / width) * 180));
+
+        const shadow = page.querySelector('.book-crease-shadow');
+        const progress = Math.min(1, Math.abs(angle) / 180);
+        if (shadow) shadow.style.opacity = (Math.sin(progress * Math.PI) * 0.65).toFixed(3);
+        page.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+      };
+
+      const onUp = () => {
+        if (!dragging || idx !== bookPageIndex) return;
+        dragging = false;
+
+        const flickLeft = angle < -58 || velocityX < -0.55;
+        const flickRight = (angle > 58 || velocityX > 0.55) && idx > 0;
+
+        if (!moved) {
+          if (idx < albumPhotos.length - 1) {
+            playChime('E5', '32n');
+            animatePageSpring(page, angle, -180, -14, () => {
+              bookPageIndex++;
+              renderBookPages();
+            });
+          } else {
+            closeBookReader();
+          }
+          return;
+        }
+
+        if (flickLeft) {
+          playChime('E5', '32n');
+          if (idx < albumPhotos.length - 1) {
+            animatePageSpring(page, angle, -180, velocityX * 18, () => {
+              bookPageIndex++;
+              renderBookPages();
+            });
+          } else {
+            animatePageSpring(page, angle, 0, 10, () => closeBookReader());
+          }
+        } else if (flickRight) {
+          playChime('D5', '32n');
+          animatePageSpring(page, angle, 150, velocityX * 18, () => {
+            bookPageIndex--;
+            renderBookPages();
+          });
+        } else {
+          animatePageSpring(page, angle, 0, 0);
+        }
+      };
+
+      page.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      page.addEventListener('touchstart', onDown, { passive: true });
+      page.addEventListener('touchmove', onMove, { passive: true });
+      page.addEventListener('touchend', onUp);
+    }
+
+    let envelopeOpened = false;
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      playChime('F5');
+      setTimeout(() => playChime('A5'), 120);
+
+      document.getElementById('envelope').classList.add('open');
+
+      setTimeout(() => {
+        document.getElementById('envelope-stage').classList.add('hidden');
+        const letter = document.getElementById('letter-stage');
+        letter.classList.remove('hidden');
+        letter.style.opacity = '0';
+        letter.style.transform = 'translateY(14px)';
+        letter.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
+        void letter.offsetWidth;
+        letter.style.opacity = '1';
+        letter.style.transform = 'translateY(0)';
+      }, 750);
+    }
+
+    function restartQuest() {
+      envelopeOpened = false;
+      noDodgeCount = 0;
+      noOffsetX = 0;
+      noOffsetY = 0;
+      noBtn.style.display = 'inline-block';
+      noBtn.style.transform = 'scale(1)';
+      noBtn.style.opacity = '1';
+      yesBtn.style.transform = 'scale(1)';
+      document.getElementById('dodge-hint').textContent = '';
+      document.getElementById('envelope').classList.remove('open');
+      document.getElementById('envelope-stage').classList.remove('hidden');
+      document.getElementById('letter-stage').classList.add('hidden');
+      showScreen('welcome', 0);
+    }
+  </script>
+</body>
+</html>
