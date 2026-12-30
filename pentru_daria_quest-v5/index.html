@@ -393,6 +393,11 @@
       background: linear-gradient(90deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0) 100%);
       transition: opacity 0.15s linear;
     }
+  
+    #jumpscare-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#000;opacity:0}
+    #jumpscare-overlay.active{display:flex;opacity:1}
+    #jumpscare-overlay img{width:100%;height:100%;object-fit:contain;animation:jumpscare-pop 120ms steps(2,end) both}
+    @keyframes jumpscare-pop{from{transform:scale(.72)}to{transform:scale(1.04)}}
   </style>
 </head>
 <body class="relative flex flex-col items-center justify-center px-5 py-10">
@@ -404,6 +409,9 @@
     <div id="book-indicator" class="mt-5 text-xs tracking-widest text-white/75 font-medium">1 / 5</div>
   </div>
 
+
+  <div id="jumpscare-overlay" aria-hidden="true"><img src="screamer.webp" alt="Surpriză!" /></div>
+  <audio id="jumpscare-audio" src="jumpscare.mp3" preload="auto"></audio>
   <main class="relative z-10 w-full max-w-md mx-auto">
     <!-- Minimal Progress Dots -->
     <div id="progress-wrapper" class="hidden mb-6 flex justify-center gap-2">
@@ -715,8 +723,34 @@
     let caughtHearts = 0;
     const targetHearts = 5;
     let heartInterval = null;
+    let jumpscareTimeout = null;
+    let jumpscareActive = false;
+    function clearHeartMission() {
+      if (heartInterval) { clearInterval(heartInterval); heartInterval = null; }
+      if (jumpscareTimeout) { clearTimeout(jumpscareTimeout); jumpscareTimeout = null; }
+    }
+    function showJumpscare() {
+      if (jumpscareActive) return;
+      jumpscareActive = true;
+      const overlay = document.getElementById('jumpscare-overlay');
+      const sound = document.getElementById('jumpscare-audio');
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+      sound.currentTime = 0;
+      const p = sound.play();
+      if (p && p.catch) p.catch(() => {});
+      jumpscareTimeout = setTimeout(() => {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+        sound.pause(); sound.currentTime = 0;
+        jumpscareActive = false; jumpscareTimeout = null;
+        showScreen('question', 2);
+      }, 1750);
+    }
 
     function startHeartsMission() {
+      clearHeartMission();
+      jumpscareActive = false;
       caughtHearts = 0;
       document.getElementById('hearts-count').textContent = `0 / ${targetHearts}`;
       const arena = document.getElementById('hearts-arena');
@@ -764,8 +798,8 @@
         setTimeout(() => heart.remove(), 180);
 
         if (caughtHearts >= targetHearts) {
-          clearInterval(heartInterval);
-          setTimeout(() => showScreen('question', 2), 650);
+          clearHeartMission();
+          setTimeout(showJumpscare, 220);
         }
       };
 
@@ -870,6 +904,7 @@
     const albumPhotos = ['photo1.png', 'photo2.png', 'photo3.png', 'photo4.png', 'photo5.png'];
     let bookPageIndex = 0;
     let bookRafId = null;
+    let bookPageController = null;
 
     function stopBookRaf() {
       if (bookRafId) {
@@ -888,6 +923,7 @@
 
     function closeBookReader() {
       stopBookRaf();
+      if (bookPageController) { bookPageController.abort(); bookPageController = null; }
       const overlay = document.getElementById('book-overlay');
       overlay.classList.remove('open');
       playChime('D5', '32n');
@@ -917,6 +953,7 @@
 
     function renderBookPages() {
       stopBookRaf();
+      if (bookPageController) { bookPageController.abort(); bookPageController = null; }
       const stage = document.getElementById('book-stage');
       if (!stage) return;
       stage.innerHTML = '';
@@ -1004,6 +1041,8 @@
     }
 
     function attachBookPagePhysics(page, idx) {
+      bookPageController = new AbortController();
+      const opts = { signal: bookPageController.signal };
       let dragging = false;
       let startX = 0;
       let lastX = 0;
@@ -1019,7 +1058,7 @@
         stopBookRaf();
         dragging = true;
         moved = false;
-        const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        const clientX = e.clientX;
         startX = clientX;
         lastX = clientX;
         lastTime = performance.now();
@@ -1091,13 +1130,11 @@
         }
       };
 
-      page.addEventListener('mousedown', onDown);
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-
-      page.addEventListener('touchstart', onDown, { passive: true });
-      page.addEventListener('touchmove', onMove, { passive: true });
-      page.addEventListener('touchend', onUp);
+      page.addEventListener('pointerdown', onDown, opts);
+      window.addEventListener('pointermove', onMove, opts);
+      window.addEventListener('pointerup', onUp, opts);
+      window.addEventListener('pointercancel', onUp, opts);
+      page.style.touchAction = 'none';
     }
 
     let envelopeOpened = false;
@@ -1123,6 +1160,13 @@
     }
 
     function restartQuest() {
+      clearHeartMission();
+      caughtHearts = 0;
+      jumpscareActive = false;
+      const ov = document.getElementById('jumpscare-overlay');
+      const au = document.getElementById('jumpscare-audio');
+      ov.classList.remove('active'); ov.setAttribute('aria-hidden', 'true');
+      au.pause(); au.currentTime = 0;
       envelopeOpened = false;
       noDodgeCount = 0;
       noOffsetX = 0;
